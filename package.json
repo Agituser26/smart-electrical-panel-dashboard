@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "homepage": "https://santhosh.github.io/smart-electrical-panel-dashboard",
+  "homepage": "https://Agituser26.github.io/smart-electrical-panel-dashboard",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

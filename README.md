@@ -97,22 +97,27 @@ In the dashboard Settings page, test the connection to `http://localhost:5000/pr
 
 ## 🚀 GitHub Pages Deployment
 
-The frontend dashboard is pre-configured to deploy directly to GitHub Pages at:
-`https://<your-username>.github.io/smart-electrical-panel-dashboard/`
+The frontend dashboard is deployed to GitHub Pages at:
+`https://Agituser26.github.io/smart-electrical-panel-dashboard/`
 
-### Method 1: Automatic via GitHub Actions (Recommended)
-1. Push this repository to GitHub:
-   ```bash
-   git add .
-   git commit -m "feat: configure for github pages deployment"
-   git remote add origin https://github.com/<your-username>/smart-electrical-panel-dashboard.git
-   git branch -M main
-   git push -u origin main
-   ```
-2. On GitHub, navigate to your repository:
-   - Go to **Settings** $\to$ **Pages** (under "Code and automation").
-   - Under **Build and deployment** $\to$ **Source**, choose **GitHub Actions**.
-3. That's it! GitHub will automatically trigger the workflow in `.github/workflows/deploy.yml`, run `npm ci`, build the production bundle with base path `/smart-electrical-panel-dashboard/`, and publish the site.
+### ⚠️ Prerequisite (One-time Repository Setting)
+GitHub Pages is disabled by default on new repositories. To enable automated deployment via GitHub Actions:
+1. Open your repository on GitHub: [`https://github.com/Agituser26/smart-electrical-panel-dashboard`](https://github.com/Agituser26/smart-electrical-panel-dashboard).
+2. Go to **Settings** $\to$ **Pages** (under the "Code and automation" section in the left sidebar).
+3. Under **Build and deployment** $\to$ **Source**, change the dropdown from *Deploy from a branch* to **GitHub Actions**.
+4. (No branch needs to be selected when using GitHub Actions).
+
+Once enabled, any push to `main` will automatically trigger `.github/workflows/deploy.yml` and publish your Digital Twin dashboard.
+
+### Deployment Workflow
+The workflow `.github/workflows/deploy.yml` performs the following automated steps:
+1. Checks out repository source code.
+2. Sets up Node.js 20 with npm caching.
+3. Invokes `actions/configure-pages@v5` with explicit permissions (`contents: read`, `pages: write`, `id-token: write`).
+4. Runs `npm ci` and `npm run build` (compiling TypeScript and building Vite with base path `/smart-electrical-panel-dashboard/`).
+5. Generates the SPA `404.html` fallback page for subpath routing.
+6. Packages and uploads `./dist` via `actions/upload-pages-artifact@v3`.
+7. Deploys to GitHub Pages CDN via `actions/deploy-pages@v4`.
 
 ### Method 2: Manual Deploy from a Branch (`gh-pages`)
 If you prefer deploying via the `gh-pages` branch:
