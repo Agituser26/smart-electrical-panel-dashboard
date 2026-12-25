@@ -37,7 +37,7 @@ export const PanelCanvas: React.FC<PanelCanvasProps> = ({
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const doorPivotRef = useRef<THREE.Group | null>(null);
-  const interactiveMeshesRef = useRef > (new Map());
+  const interactiveMeshesRef = useRef(new Map());
 
   const componentsRef = useRef<PanelComponent[]>(components);
   useEffect(() => {
