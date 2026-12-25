@@ -725,7 +725,7 @@ export const PanelCanvas: React.FC<PanelCanvasProps> = ({
         <div className="absolute bottom-14 left-4 bg-panel-950/90 backdrop-blur-md px-3 py-2 rounded-lg border border-white/30 shadow pointer-events-none transition-all">
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${hoveredComponent.status === 'critical' ? 'bg-rose-500' :
-                hoveredComponent.status === 'warning' ? 'bg-amber-500' : 'bg-emerald-400'
+              hoveredComponent.status === 'warning' ? 'bg-amber-500' : 'bg-emerald-400'
               }`} />
             <span className="text-xs font-bold text-white">{hoveredComponent.name}</span>
           </div>
