@@ -2,12 +2,11 @@ import React from 'react';
 import { useSensor } from '../context/SensorContext';
 import { MetricCard } from '../components/common/MetricCard';
 import { ThermalChart } from '../components/charts/ThermalChart';
-import { 
-  Flame, 
-  Thermometer, 
-  Wind, 
-  Gauge, 
-  Activity, 
+import {
+  Flame,
+  Thermometer,
+  Wind,
+  Gauge,
   Droplets
 } from 'lucide-react';
 
@@ -38,11 +37,11 @@ export const ThermalEnvironmentalPage: React.FC = () => {
               Thermal Hotspot & Enclosure Environment
             </h2>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
-              DS18B20 + MS8607 + MPU6050
+              DS18B20 + MS8607
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Preventative thermal runaway detection on terminal lugs alongside enclosure climate & vibration monitoring.
+            Preventative thermal runaway detection on terminal lugs alongside enclosure climate and barometric monitoring.
           </p>
         </div>
 
@@ -52,8 +51,8 @@ export const ThermalEnvironmentalPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 5 Environmental Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      {/* 4 Environmental Metric Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <MetricCard
           title="Terminal Hotspot"
           value={telemetry.hotspot_temperature_c.toFixed(1)}
@@ -62,7 +61,7 @@ export const ThermalEnvironmentalPage: React.FC = () => {
           sensorTag="DS18B20"
           status={
             telemetry.hotspot_temperature_c >= thresholds.hotspot_temperature.critical ? 'critical' :
-            telemetry.hotspot_temperature_c >= thresholds.hotspot_temperature.warning ? 'warning' : 'normal'
+              telemetry.hotspot_temperature_c >= thresholds.hotspot_temperature.warning ? 'warning' : 'normal'
           }
           subtext={`Lug Rise ΔT: +${deltaT}°C`}
         />
@@ -75,7 +74,7 @@ export const ThermalEnvironmentalPage: React.FC = () => {
           sensorTag="MS8607"
           status={
             telemetry.environment_temperature_c >= thresholds.environment_temperature.critical ? 'critical' :
-            telemetry.environment_temperature_c >= thresholds.environment_temperature.warning ? 'warning' : 'normal'
+              telemetry.environment_temperature_c >= thresholds.environment_temperature.warning ? 'warning' : 'normal'
           }
           subtext="Enclosure Air"
         />
@@ -88,7 +87,7 @@ export const ThermalEnvironmentalPage: React.FC = () => {
           sensorTag="MS8607"
           status={
             telemetry.humidity_percent >= thresholds.humidity.critical_high ? 'critical' :
-            telemetry.humidity_percent >= thresholds.humidity.warning_high ? 'warning' : 'normal'
+              telemetry.humidity_percent >= thresholds.humidity.warning_high ? 'warning' : 'normal'
           }
           subtext={`Dew Point: ${dewPointC}°C`}
         />
@@ -101,26 +100,13 @@ export const ThermalEnvironmentalPage: React.FC = () => {
           sensorTag="MS8607"
           subtext="Standard 1013.2 hPa"
         />
-
-        <MetricCard
-          title="Cabinet Vibration"
-          value={telemetry.vibration_rms_g !== undefined ? telemetry.vibration_rms_g.toFixed(2) : '--'}
-          unit="g RMS"
-          icon={Activity}
-          sensorTag="MPU6050 (Optional)"
-          status={
-            telemetry.vibration_rms_g && telemetry.vibration_rms_g >= thresholds.vibration.critical_rms ? 'critical' :
-            telemetry.vibration_rms_g && telemetry.vibration_rms_g >= thresholds.vibration.warning_rms ? 'warning' : 'normal'
-          }
-          subtext="Structural/Fan Sensor"
-        />
       </div>
 
       {/* Main Thermal Trends Chart */}
       <ThermalChart data={history} thresholds={thresholds} height={280} />
 
       {/* Thermal & Climate Engineering Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Thermal Rise Assessment */}
         <div className="bg-panel-900 border border-panel-750 rounded-xl p-5 shadow-panel space-y-3">
           <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
@@ -128,7 +114,7 @@ export const ThermalEnvironmentalPage: React.FC = () => {
             Contact Hotspot Delta Assessment
           </h3>
           <p className="text-xs text-slate-400">
-            Joule heating ($Q = I^2 R t$) at busbar junctions and circuit breaker terminal lugs.
+            Joule heating (Q = I²Rt) at busbar junctions and circuit breaker terminal lugs.
           </p>
 
           <div className="p-3 rounded-lg bg-panel-850 border border-panel-750 space-y-2 text-xs font-mono">
@@ -196,46 +182,6 @@ export const ThermalEnvironmentalPage: React.FC = () => {
                 ✓ Enclosure air is safely dry. Low risk of dielectric surface tracking or moisture-induced insulation breakdown.
               </span>
             )}
-          </div>
-        </div>
-
-        {/* MPU6050 Vibration Auxiliary Monitor */}
-        <div className="bg-panel-900 border border-panel-750 rounded-xl p-5 shadow-panel space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-blue-400" />
-              Cabinet Vibration (MPU6050)
-            </h3>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-panel-800 text-slate-400">
-              AUXILIARY SENSOR
-            </span>
-          </div>
-          <p className="text-xs text-slate-400">
-            Door and chassis accelerometer tracking cooling fan wear or structural resonance.
-          </p>
-
-          <div className="p-3 rounded-lg bg-panel-850 border border-panel-750 space-y-2 text-xs font-mono">
-            <div className="flex justify-between">
-              <span className="text-slate-400">RMS Vibration:</span>
-              <span className="text-slate-100 font-bold">
-                {telemetry.vibration_rms_g !== undefined ? `${telemetry.vibration_rms_g.toFixed(2)} g` : 'N/A'}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Dominant Frequency:</span>
-              <span className="text-slate-300">
-                {telemetry.vibration_frequency_hz !== undefined ? `${telemetry.vibration_frequency_hz.toFixed(1)} Hz` : '60.0 Hz'}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-panel-750 pt-1.5">
-              <span className="text-slate-400">Baseline Status:</span>
-              <span className="text-emerald-400 font-bold">Nominal</span>
-            </div>
-          </div>
-
-          <div className="text-[11px] text-slate-400 leading-relaxed bg-panel-950/60 p-2.5 rounded-lg border border-panel-800">
-            <span className="text-cyan-400 font-medium">Engineering Note: </span>
-            The MPU6050 is an auxiliary mechanical vibration monitor and is not claimed as a direct detector of electrical faults.
           </div>
         </div>
       </div>

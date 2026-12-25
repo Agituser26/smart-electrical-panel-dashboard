@@ -47,11 +47,6 @@ export interface PanelThresholds {
     max_warning: number; // 51.0 Hz
     unit: string;
   };
-  vibration: {
-    warning_rms: number; // 1.2 g (vibration threshold for loose contact/fan)
-    critical_rms: number; // 2.5 g
-    unit: string;
-  };
 }
 
 export const DEFAULT_THRESHOLDS: PanelThresholds = {
@@ -92,10 +87,5 @@ export const DEFAULT_THRESHOLDS: PanelThresholds = {
     min_warning: 49.2,
     max_warning: 50.8,
     unit: 'Hz',
-  },
-  vibration: {
-    warning_rms: 1.2,
-    critical_rms: 2.5,
-    unit: 'g',
   },
 };

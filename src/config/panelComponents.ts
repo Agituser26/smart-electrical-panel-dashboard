@@ -186,23 +186,6 @@ export const INITIAL_COMPONENTS: PanelComponent[] = [
     position3D: [1.3, 1.8, 0.1],
   },
   {
-    id: 'sensor_mpu6050',
-    name: 'MPU6050 6-DOF Vibration Sensor (Auxiliary)',
-    type: 'sensor_mpu6050',
-    category: 'Sensing & IoT',
-    status: 'normal',
-    rating: '±2g / 16-bit 3-axis Accel + Gyro',
-    location: 'Enclosure Front Hinged Door Center Flange',
-    associatedSensors: ['I2C Bus Address 0x68 -> ESP32'],
-    metrics: [
-      { label: 'RMS Vibration', value: '0.18', unit: 'g' },
-      { label: 'Dominant Freq', value: '60.0', unit: 'Hz' },
-    ],
-    lastMaintenance: '2026-09-20',
-    inspectionNotes: 'Auxiliary mechanical vibration sensor. Monitors cooling fan resonance or door opening.',
-    position3D: [0.0, 0.0, 0.65],
-  },
-  {
     id: 'esp32_gateway',
     name: 'ESP32 IoT Edge Controller Gateway',
     type: 'esp32_gateway',
@@ -210,7 +193,7 @@ export const INITIAL_COMPONENTS: PanelComponent[] = [
     status: 'normal',
     rating: 'Dual-core 240MHz, 2.4GHz Wi-Fi + FreeRTOS telemetry daemon',
     location: 'DIN Rail 1 (Top Right)',
-    associatedSensors: ['UART, 1-Wire, I2C, SPI Bus Master'],
+    associatedSensors: ['UART, 1-Wire, I2C Bus Master'],
     metrics: [
       { label: 'Wi-Fi RSSI', value: '-64', unit: 'dBm' },
       { label: 'Free Heap', value: '184', unit: 'KB' },
@@ -238,9 +221,9 @@ export function updateComponentsWithTelemetry(
     if (comp.id === 'mccb_main') {
       temp = telemetry.hotspot_temperature_c;
       current = telemetry.current;
-      status = telemetry.hotspot_temperature_c > 70 || telemetry.current > 10.0 ? 'critical' 
-             : telemetry.hotspot_temperature_c > 55 || telemetry.current > 8.0 ? 'warning' 
-             : 'normal';
+      status = telemetry.hotspot_temperature_c > 70 || telemetry.current > 10.0 ? 'critical'
+        : telemetry.hotspot_temperature_c > 55 || telemetry.current > 8.0 ? 'warning'
+          : 'normal';
       metrics = [
         { label: 'Phase Voltage', value: telemetry.voltage.toFixed(1), unit: 'V' },
         { label: 'Line Current', value: telemetry.current.toFixed(2), unit: 'A' },
@@ -249,18 +232,18 @@ export function updateComponentsWithTelemetry(
       ];
     } else if (comp.id === 'busbar_system') {
       temp = Number((telemetry.hotspot_temperature_c * 0.95).toFixed(1));
-      status = telemetry.hotspot_temperature_c > 65 ? 'critical' 
-             : telemetry.hotspot_temperature_c > 52 ? 'warning' 
-             : 'normal';
+      status = telemetry.hotspot_temperature_c > 65 ? 'critical'
+        : telemetry.hotspot_temperature_c > 52 ? 'warning'
+          : 'normal';
       metrics = [
         { label: 'Busbar Temp', value: temp.toFixed(1), unit: '°C', status },
         { label: 'Continuous Ampacity', value: '200', unit: 'A' },
       ];
     } else if (comp.id === 'sensor_ds18b20') {
       temp = telemetry.hotspot_temperature_c;
-      status = telemetry.hotspot_temperature_c > 70 ? 'critical' 
-             : telemetry.hotspot_temperature_c > 55 ? 'warning' 
-             : 'normal';
+      status = telemetry.hotspot_temperature_c > 70 ? 'critical'
+        : telemetry.hotspot_temperature_c > 55 ? 'warning'
+          : 'normal';
       metrics = [
         { label: 'Hotspot Temp', value: telemetry.hotspot_temperature_c.toFixed(1), unit: '°C', status },
         { label: 'Resolution', value: '12-bit (0.0625°C)' },
@@ -268,8 +251,8 @@ export function updateComponentsWithTelemetry(
     } else if (comp.id === 'sensor_ms8607') {
       temp = telemetry.environment_temperature_c;
       status = telemetry.environment_temperature_c > 50 || telemetry.humidity_percent > 85 ? 'critical'
-             : telemetry.environment_temperature_c > 40 || telemetry.humidity_percent > 75 ? 'warning'
-             : 'normal';
+        : telemetry.environment_temperature_c > 40 || telemetry.humidity_percent > 75 ? 'warning'
+          : 'normal';
       metrics = [
         { label: 'Ambient Temp', value: telemetry.environment_temperature_c.toFixed(1), unit: '°C' },
         { label: 'Humidity', value: telemetry.humidity_percent.toFixed(1), unit: '%', status },
@@ -282,14 +265,6 @@ export function updateComponentsWithTelemetry(
         { label: 'Current', value: telemetry.current.toFixed(2), unit: 'A' },
         { label: 'Active Power', value: telemetry.power_w.toFixed(0), unit: 'W' },
         { label: 'Power Factor', value: telemetry.power_factor.toFixed(2), unit: '' },
-      ];
-    } else if (comp.id === 'sensor_mpu6050' && telemetry.vibration_rms_g !== undefined) {
-      status = telemetry.vibration_rms_g > 2.5 ? 'critical'
-             : telemetry.vibration_rms_g > 1.2 ? 'warning'
-             : 'normal';
-      metrics = [
-        { label: 'RMS Vibration', value: telemetry.vibration_rms_g.toFixed(2), unit: 'g', status },
-        { label: 'Dominant Freq', value: (telemetry.vibration_frequency_hz || 60).toFixed(1), unit: 'Hz' },
       ];
     }
 

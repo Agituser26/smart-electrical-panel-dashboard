@@ -43,7 +43,7 @@ const SensorContext = createContext<SensorContextType | undefined>(undefined);
 
 export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const engineRef = useRef<SimulatedEngine>(new SimulatedEngine());
-  
+
   const [telemetry, setTelemetry] = useState<SensorTelemetry>(() => engineRef.current.getCurrentTelemetry());
   const [history, setHistory] = useState<SensorTelemetry[]>(() => {
     // Pre-populate with realistic 20 historical points so initial graphs are populated immediately
@@ -63,7 +63,6 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         environment_temperature_c: Number((28.5 + (Math.random() - 0.5) * 0.2).toFixed(1)),
         humidity_percent: Number((54.0 + (Math.random() - 0.5) * 0.5).toFixed(1)),
         pressure_hpa: 1012.3,
-        vibration_rms_g: 0.18,
         source: 'simulated',
         status: 'normal',
       });
@@ -71,7 +70,7 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return initialHist;
   });
 
-  const [components, setComponents] = useState<PanelComponent[]>(() => 
+  const [components, setComponents] = useState<PanelComponent[]>(() =>
     updateComponentsWithTelemetry(INITIAL_COMPONENTS, engineRef.current.getCurrentTelemetry())
   );
   const [selectedComponent, setSelectedComponent] = useState<PanelComponent | null>(INITIAL_COMPONENTS[0]);
@@ -82,7 +81,7 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [thresholds, setThresholds] = useState<PanelThresholds>(DEFAULT_THRESHOLDS);
   const [alerts, setAlerts] = useState<AlertEvent[]>([]);
   const [espStatus, setEspStatus] = useState<ESP32Status>(() => esp32Service.getStatus());
-  
+
   // ML State
   const [mlConfig, setMlConfig] = useState<MLModelConfig>(() => mlClient.getConfig());
   const [latestPrediction, setLatestPrediction] = useState<MLPredictionResult | null>(null);
@@ -107,7 +106,7 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const acknowledgeAlert = useCallback((alertId: string) => {
-    setAlerts(prev => prev.map(a => 
+    setAlerts(prev => prev.map(a =>
       a.id === alertId ? { ...a, status: 'acknowledged', acknowledgedAt: new Date().toISOString() } : a
     ));
   }, []);
@@ -153,7 +152,7 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const nowIso = t.timestamp;
 
     // Helper to avoid duplicate consecutive alerts of same type
-    const hasActive = (type: AlertEvent['type']) => 
+    const hasActive = (type: AlertEvent['type']) =>
       alertsRef.current.some(a => a.type === type && a.status === 'active');
 
     // 1. Current / Overcurrent
@@ -213,7 +212,6 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         status: 'active',
       });
     }
-
     // 3. Voltage Sags / Surges
     if (t.voltage < thresh.voltage.min_critical && !hasActive('VOLTAGE_SAG')) {
       newAlerts.push({
@@ -259,22 +257,6 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
     }
 
-    // 5. Vibration (MPU6050)
-    if (t.vibration_rms_g && t.vibration_rms_g >= thresh.vibration.critical_rms && !hasActive('VIBRATION_ANOMALY')) {
-      newAlerts.push({
-        id: `alt-vib-crit-${Date.now()}`,
-        timestamp: nowIso,
-        type: 'VIBRATION_ANOMALY',
-        severity: 'warning',
-        affectedComponent: 'Cabinet Door & Mounting Chassis',
-        componentId: 'sensor_mpu6050',
-        measuredValue: `${t.vibration_rms_g.toFixed(2)} g`,
-        thresholdValue: `Warning: ≥ ${thresh.vibration.warning_rms} g`,
-        explanation: 'Elevated structural vibration recorded on panel chassis or door.',
-        status: 'active',
-      });
-    }
-
     if (newAlerts.length > 0) {
       setAlerts(prev => [...newAlerts, ...prev].slice(0, 40));
     }
@@ -293,7 +275,6 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (live) {
           nextTelemetry = live;
         } else {
-          // If live ESP32 fails, fallback to simulation tick with clear disconnected notice
           nextTelemetry = engineRef.current.tick(updateIntervalMs / 1000, thresholds);
         }
       } else {
@@ -301,14 +282,10 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
 
       setTelemetry(nextTelemetry);
-
-      // Keep rolling history (up to 60 data points)
       setHistory(prev => [...prev.slice(-59), nextTelemetry]);
 
-      // Update Digital Twin components
       setComponents(prev => {
         const updated = updateComponentsWithTelemetry(prev, nextTelemetry);
-        // Also update selectedComponent reference if it exists
         if (selectedComponent) {
           const freshSelected = updated.find(c => c.id === selectedComponent.id);
           if (freshSelected) setSelectedComponent(freshSelected);
@@ -316,9 +293,7 @@ export const SensorProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return updated;
       });
 
-      // Run threshold-based alert evaluation
       evaluateAlerts(nextTelemetry, thresholds);
-
     }, updateIntervalMs);
 
     return () => clearInterval(intervalId);

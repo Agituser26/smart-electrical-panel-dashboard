@@ -19,8 +19,6 @@ export class SimulatedEngine {
       environment_temperature_c: 28.5,
       humidity_percent: 54.0,
       pressure_hpa: 1012.3,
-      vibration_rms_g: 0.18,
-      vibration_frequency_hz: 60.0,
       source: 'simulated',
       status: 'normal',
     };
@@ -43,7 +41,6 @@ export class SimulatedEngine {
     let targetAmbient = 28.5;
     let targetHumidity = 54.0;
     let targetPressure = 1012.0;
-    let targetVibration = 0.18;
 
     switch (this.scenario) {
       case 'normal_steady':
@@ -51,7 +48,6 @@ export class SimulatedEngine {
         targetI = 4.2;
         targetPF = 0.94;
         targetHotspot = 36.5;
-        targetVibration = 0.18;
         break;
 
       case 'high_inductive_load':
@@ -60,7 +56,6 @@ export class SimulatedEngine {
         targetI = 6.8;
         targetPF = 0.72; // Below warning threshold of 0.85
         targetHotspot = 44.0;
-        targetVibration = 0.45;
         break;
 
       case 'overcurrent_surge':
@@ -69,7 +64,6 @@ export class SimulatedEngine {
         targetI = 9.8; // Exceeds warning (8.0A) and nears critical (10.0A)
         targetPF = 0.91;
         targetHotspot = 58.0;
-        targetVibration = 0.82;
         break;
 
       case 'busbar_thermal_overheating':
@@ -78,7 +72,6 @@ export class SimulatedEngine {
         targetI = 5.6; // Normal-ish current
         targetPF = 0.93;
         targetHotspot = 73.5; // High hotspot temp (>70°C critical)
-        targetVibration = 0.25;
         break;
 
       case 'voltage_sag':
@@ -87,16 +80,14 @@ export class SimulatedEngine {
         targetI = 4.8;
         targetPF = 0.89;
         targetHotspot = 39.0;
-        targetVibration = 0.30;
         break;
 
       case 'harmonic_imbalance':
-        // Harmonic noise, phase distortion, high mechanical resonance
+        // Harmonic distortion, phase distortion, and frequency dip
         targetV = 233.0;
         targetI = 7.4;
         targetPF = 0.81;
         targetHotspot = 52.0;
-        targetVibration = 1.65; // High vibration > 1.2g warning
         break;
     }
 
@@ -111,7 +102,7 @@ export class SimulatedEngine {
     const newV = Number((this.currentTelemetry.voltage * (1 - alpha) + targetV * alpha + vJitter).toFixed(1));
     const newI = Number(Math.max(0, this.currentTelemetry.current * (1 - alpha) + targetI * alpha + iJitter).toFixed(2));
     const newPF = Number(Math.min(1.0, Math.max(0.5, this.currentTelemetry.power_factor * (1 - alpha) + targetPF * alpha + pfJitter)).toFixed(2));
-    
+
     // Coherent Active Power: P = V * I * PF (Watts)
     const newPowerW = Number((newV * newI * newPF).toFixed(1));
 
@@ -130,16 +121,12 @@ export class SimulatedEngine {
     const thermalAlpha = Math.min(1.0, deltaSeconds * 0.15);
     const heatJitter = (Math.random() - 0.5) * 0.2;
     const newHotspot = Number((this.currentTelemetry.hotspot_temperature_c * (1 - thermalAlpha) + targetHotspot * thermalAlpha + heatJitter).toFixed(1));
-    
+
     // Environment ambient temp and humidity drift slowly
     const envAlpha = Math.min(1.0, deltaSeconds * 0.05);
     const newAmbient = Number((this.currentTelemetry.environment_temperature_c * (1 - envAlpha) + targetAmbient * envAlpha).toFixed(1));
     const newHumidity = Number((this.currentTelemetry.humidity_percent * (1 - envAlpha) + targetHumidity * envAlpha).toFixed(1));
     const newPressure = Number((targetPressure + (Math.random() - 0.5) * 0.4).toFixed(1));
-
-    // Vibration
-    const vibJitter = (Math.random() - 0.5) * 0.04;
-    const newVibration = Number(Math.max(0.05, targetVibration + vibJitter).toFixed(2));
 
     // Evaluate overall health status based on thresholds
     let status: 'normal' | 'warning' | 'critical' = 'normal';
@@ -149,8 +136,7 @@ export class SimulatedEngine {
       newV > thresholds.voltage.max_critical ||
       newI >= thresholds.current.max_critical ||
       newHotspot >= thresholds.hotspot_temperature.critical ||
-      newPF <= thresholds.power_factor.critical_low ||
-      newVibration >= thresholds.vibration.critical_rms
+      newPF <= thresholds.power_factor.critical_low
     ) {
       status = 'critical';
     } else if (
@@ -159,7 +145,6 @@ export class SimulatedEngine {
       newI >= thresholds.current.max_warning ||
       newHotspot >= thresholds.hotspot_temperature.warning ||
       newPF <= thresholds.power_factor.warning_low ||
-      newVibration >= thresholds.vibration.warning_rms ||
       newHumidity >= thresholds.humidity.warning_high
     ) {
       status = 'warning';
@@ -177,8 +162,6 @@ export class SimulatedEngine {
       environment_temperature_c: newAmbient,
       humidity_percent: newHumidity,
       pressure_hpa: newPressure,
-      vibration_rms_g: newVibration,
-      vibration_frequency_hz: 59.8 + (Math.random() - 0.5) * 0.8,
       source: 'simulated',
       status,
     };
