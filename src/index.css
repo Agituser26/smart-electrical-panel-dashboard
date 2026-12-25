@@ -2,56 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
-}
+@layer base {
 
-body {
-  margin: 0;
-  background-color: #060a12;
-  color: #f8fafc;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Custom Scrollbars for Industrial SCADA Look */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0b1324;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
-
-/* Recharts Dark Theme Adjustments */
-.recharts-default-tooltip {
-  background-color: #0b1324 !important;
-  border: 1px solid #1e293b !important;
-  border-radius: 0.5rem !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
-}
-
-/* Animation utilities */
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+  html,
+  body,
+  #root {
+    background-color: #050505;
+    color: #ffffff;
+    color-scheme: dark;
   }
-  50% {
-    box-shadow: 0 0 25px rgba(0, 240, 255, 0.45);
+
+  /* Custom neutral grey scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0d0d0f;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
   }
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 2.5s infinite;
+/* Override any hardcoded cyan/teal utility classes or custom animations */
+.shadow-glow-cyan {
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.12) !important;
 }
